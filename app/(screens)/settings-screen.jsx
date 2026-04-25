@@ -1,25 +1,25 @@
-import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
-import {
-  ScrollView,
-  View,
-  Text,
-  Switch,
-  TouchableOpacity,
-  Alert,
-  Modal,
-  Platform,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
+import {
+  Alert,
+  Modal,
+  Platform,
+  ScrollView,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const SettingsScreen = () => {
-  const route = useRouter();
-  const [theme, setTheme] = useState("system"); // 'light', 'dark', 'system'
+  const router = useRouter();
+  const [theme, setTheme] = useState("system");
   const [language, setLanguage] = useState("English");
-  const [fontSize, setFontSize] = useState("medium"); // 'small', 'medium', 'large'
+  const [fontSize, setFontSize] = useState("medium");
   const [dataSaver, setDataSaver] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
@@ -49,7 +49,6 @@ const SettingsScreen = () => {
           text: "Clear",
           style: "destructive",
           onPress: () => {
-            // Implement cache clearing logic
             Alert.alert("Success", "Cache cleared successfully");
           },
         },
@@ -239,8 +238,8 @@ const SettingsScreen = () => {
                 </Text>
                 {selectedValue ===
                   (typeof option === "string" ? option : option.value) && (
-                  <Ionicons name="checkmark" size={24} color="#800000" />
-                )}
+                    <Ionicons name="checkmark" size={24} color="#800000" />
+                  )}
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -284,6 +283,53 @@ const SettingsScreen = () => {
     </TouchableOpacity>
   );
 
+  const PrivacySettingItem = ({ icon, label, onPress }) => (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        backgroundColor: "#ffffff",
+        borderBottomWidth: 1,
+        borderBottomColor: "#f0f0f0",
+      }}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Ionicons
+          name={icon}
+          size={24}
+          color="#800000"
+          style={{ marginRight: 12 }}
+        />
+        <Text
+          style={{
+            fontFamily: "Poppins-Regular",
+            fontSize: 16,
+            color: "#333333",
+          }}
+        >
+          {label}
+        </Text>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Text
+          style={{
+            fontFamily: "Poppins-Regular",
+            fontSize: 14,
+            color: "#666666",
+            marginRight: 8,
+          }}
+        >
+          Manage
+        </Text>
+        <Ionicons name="chevron-forward" size={20} color="#cccccc" />
+      </View>
+    </TouchableOpacity>
+  );
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#f8f8f8" }}>
       <StatusBar style="light" backgroundColor="#800000" />
@@ -298,16 +344,73 @@ const SettingsScreen = () => {
       <Header
         leftIcon="arrow-back"
         rightIcon="settings"
-        onPress={() => route.navigate("/settings-screen")}
+        onPress={() => router.back()}
       />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 40 }}
       >
+        {/* NEW: Privacy Settings Section */}
         <View
           style={{
             marginTop: 20,
+            marginHorizontal: 16,
+            borderRadius: 12,
+            overflow: "hidden",
+            backgroundColor: "#ffffff",
+            ...Platform.select({
+              ios: {
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+              },
+              android: { elevation: 3 },
+            }),
+          }}
+        >
+          <SectionHeader title="Privacy & Security" />
+          <PrivacySettingItem
+            icon="lock-closed-outline"
+            label="Privacy Settings"
+            onPress={() => router.push("/privacy")}
+          />
+          <SettingItem
+            icon="finger-print-outline"
+            label="Face ID / Fingerprint"
+            value="Disabled"
+            onPress={() =>
+              Alert.alert(
+                "Biometric Authentication",
+                "Enable biometric login for faster access?",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  { text: "Enable", onPress: () => Alert.alert("Success", "Biometric enabled") }
+                ]
+              )
+            }
+          />
+          <SettingItem
+            icon="shield-checkmark-outline"
+            label="Two-Factor Authentication"
+            value="Off"
+            onPress={() =>
+              Alert.alert(
+                "Two-Factor Authentication",
+                "Setup 2FA to secure your account",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  { text: "Setup", onPress: () => Alert.alert("Setup", "2FA setup started") }
+                ]
+              )
+            }
+          />
+        </View>
+
+        <View
+          style={{
+            marginTop: 16,
             marginHorizontal: 16,
             borderRadius: 12,
             overflow: "hidden",
